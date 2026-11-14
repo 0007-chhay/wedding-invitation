@@ -85,6 +85,13 @@
     .tot b { display: block; font-size: clamp(1.25rem, 5vw, 1.6rem); line-height: 1.5; font-variant-numeric: tabular-nums; }
     .tot.wide { grid-column: span 2; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 4px 16px; font-size: .82rem; color: var(--gold-soft); padding: 8px 10px; }
     .tot.wide em { font-style: normal; color: var(--gold-text); font-weight: 700; }
+    .tot.wide label { color: var(--gold-soft); }
+    .tot b.pos, .tot em.pos { color: var(--ok); }
+    .tot b.neg, .tot em.neg { color: var(--warn); }
+    .tot .rate {
+      width: 5.2em; padding: 1px 6px; border-radius: 6px; text-align: right; font-variant-numeric: tabular-nums;
+      background: rgba(255,248,230,.08); border: 1px solid rgba(235,211,155,.3); color: var(--gold-text);
+    }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .dot.groom { background: var(--groom); } .dot.bride { background: var(--bride); }
 
@@ -113,9 +120,11 @@
     .seg button { border: 0; background: transparent; padding: 0 16px; cursor: pointer; font-size: 1.05rem; color: var(--gold-soft); min-height: 46px; }
     .seg button[aria-pressed="true"] { background: var(--gold-text); color: #351f0f; font-weight: 700; }
     .sides { flex: 1; }
-    .sides button { flex: 1; font-size: .92rem; }
-    .sides button[data-side="groom"][aria-pressed="true"] { background: var(--groom); }
-    .sides button[data-side="bride"][aria-pressed="true"] { background: var(--bride); }
+    .sides button { flex: 1; font-size: .92rem; padding: 0 8px; }
+    .sides button[data-side="groom"][aria-pressed="true"], .sides button[data-xpay="groom"][aria-pressed="true"] { background: var(--groom); }
+    .sides button[data-side="bride"][aria-pressed="true"], .sides button[data-xpay="bride"][aria-pressed="true"] { background: var(--bride); }
+    .sides button[data-xst="paid"][aria-pressed="true"] { background: var(--ok); }
+    .sides button[data-xst="due"][aria-pressed="true"] { background: var(--warn); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
     .chips button {
@@ -148,7 +157,7 @@
       display: grid; grid-template-columns: 2.4em 1fr auto; gap: 0 10px; align-items: baseline;
       padding: 11px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 3px solid transparent;
     }
-    .item:hover { background: rgba(235,211,155,.05); }
+    .item:hover, .xitem:hover { background: rgba(235,211,155,.05); }
     .item.groom { border-left-color: var(--groom); }
     .item.bride { border-left-color: var(--bride); }
     .item.flash { animation: flash 1.6s ease; }
@@ -163,6 +172,25 @@
     .empty { padding: 34px 12px; text-align: center; color: var(--gold-soft); border: 1px dashed rgba(235,211,155,.3); border-radius: 14px; margin-top: 10px; line-height: 1.9; }
 
     .tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+
+    /* ចំណាយ */
+    .cats { display: grid; gap: 6px; }
+    .cat {
+      display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; width: 100%; text-align: left;
+      padding: 8px 12px 9px; border-radius: 10px; cursor: pointer;
+      background: rgba(0,0,0,.25); border: 1px solid var(--line); color: var(--gold-text);
+    }
+    .cat span { font-size: .88rem; }
+    .cat b { font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cat[aria-pressed="true"] { border-color: var(--gold-text); background: rgba(235,211,155,.1); }
+    .cat .bar { grid-column: span 2; height: 4px; border-radius: 2px; background: rgba(235,211,155,.12); overflow: hidden; }
+    .cat .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-accent), var(--gold-text)); }
+    .xitem {
+      display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline;
+      padding: 11px 8px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 3px solid var(--ok);
+    }
+    .xitem.deposit { border-left-color: var(--gold-text); }
+    .xitem.due { border-left-color: var(--warn); }
 
     /* ស្ថានភាពភ្ជាប់ */
     .sync { font-size: .75rem; color: var(--gold-soft); }
@@ -186,15 +214,16 @@
     /* tab */
     .tabs {
       position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 18px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin: 0 0 18px;
       background: rgba(28,17,10,.92); border: 1px solid rgba(184,138,68,.55); border-radius: 999px;
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 12px rgba(0,0,0,.45);
     }
     body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 19; background: #1c110a; }
     .tabs a {
       text-align: center; text-decoration: none; color: var(--gold-soft); border-radius: 999px;
-      padding: 8px 4px; font-size: .9rem; white-space: nowrap; position: relative;
+      padding: 8px 2px; font-size: .88rem; white-space: nowrap; position: relative;
     }
+    @media (max-width: 420px) { .tabs a { font-size: .76rem; } .badge { margin-left: 2px; } }
     .tabs a[aria-current="page"] { background: linear-gradient(135deg, var(--gold-text), var(--gold-accent)); color: #351f0f; font-weight: 700; }
     .badge {
       display: inline-block; min-width: 1.4em; padding: 0 5px; margin-left: 4px; border-radius: 999px;
@@ -232,7 +261,7 @@
     .print-only { display: none; }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .kbach-left, .kbach-right, .entry, .list-head, .tools, .top-row, .toast, .flower-line, .gate, .tabs, #tab-wishes, #tab-guests { display: none !important; }
+      .kbach-left, .kbach-right, .entry, .list-head, .tools, .top-row, .toast, .flower-line, .gate, .tabs, #tab-wishes, #tab-guests, #tab-expenses { display: none !important; }
       .page { max-width: none; padding: 0; }
       h1, .couple, .tot b, .tot span, .tot.wide, .tot.wide em { color: #000; text-shadow: none; }
       .totals { background: #000; border-color: #000; box-shadow: none; }
@@ -262,7 +291,7 @@
 
     <!-- ចូលប្រើ -->
     <section id="gate" class="gate" hidden>
-      <p>ទំព័រនេះសម្រាប់គ្រួសារ៖ កត់ចំណងដៃ អនុម័តពាក្យជូនពរ និងបង្កើត link ធៀប។ សូមបញ្ចូលពាក្យសម្ងាត់ (ADMIN_KEY)។</p>
+      <p>ទំព័រនេះសម្រាប់គ្រួសារ៖ កត់ចំណងដៃ កត់ចំណាយ អនុម័តពាក្យជូនពរ និងបង្កើត link ធៀប។ សូមបញ្ចូលពាក្យសម្ងាត់ (ADMIN_KEY)។</p>
       <form id="gateForm" autocomplete="off">
         <label class="sr" for="keyIn">ពាក្យសម្ងាត់</label>
         <input id="keyIn" class="field" type="password" placeholder="ពាក្យសម្ងាត់" required>
@@ -276,6 +305,7 @@
     <div id="app" hidden>
       <nav class="tabs" aria-label="ផ្នែក">
         <a href="#gifts" data-tab="gifts">ចំណងដៃ</a>
+        <a href="#expenses" data-tab="expenses">ចំណាយ</a>
         <a href="#wishes" data-tab="wishes">ពាក្យជូនពរ<span class="badge" id="wishBadge"></span></a>
         <a href="#guests" data-tab="guests">ភ្ញៀវធៀប</a>
       </nav>
@@ -346,6 +376,89 @@
       </div>
       </div><!-- /tab-gifts -->
 
+      <!-- ចំណាយ -->
+      <div id="tab-expenses" hidden>
+        <section class="totals" aria-label="សរុបចំណាយ">
+          <div class="tot"><span>ចំណាយ (រៀល)</span><b id="xSumKHR">0 ៛</b></div>
+          <div class="tot"><span>ចំណាយ (ដុល្លារ)</span><b id="xSumUSD">$0</b></div>
+          <div class="tot wide">
+            <span>បានបង់ <em id="xPaidSum">0</em></span>
+            <span>នៅជំពាក់ <em id="xDueSum">0</em></span>
+          </div>
+          <div class="tot"><span>ចំណងដៃ ដក ចំណាយ (៛)</span><b id="balKHR">0 ៛</b></div>
+          <div class="tot"><span>ចំណងដៃ ដក ចំណាយ ($)</span><b id="balUSD">$0</b></div>
+          <div class="tot wide">
+            <span>គិតរួមជាដុល្លារ <em id="balAll">$0</em></span>
+            <label>អត្រា 1$ = <input id="rateIn" class="rate" type="text" inputmode="numeric" aria-label="អត្រាប្ដូរប្រាក់"> ៛</label>
+          </div>
+        </section>
+
+        <form id="xEntry" class="entry" autocomplete="off">
+          <h2 id="xTitle">កត់ចំណាយថ្មី</h2>
+          <p class="hint" id="xSync" aria-live="polite"></p>
+          <div class="row">
+            <label class="sr" for="xCat">ប្រភេទចំណាយ</label>
+            <select id="xCat" class="field"></select>
+            <label class="sr" for="xItem">មុខចំណាយ</label>
+            <input id="xItem" class="field" type="text" maxlength="100" placeholder="មុខចំណាយ ឧ. ម្ហូប ៥០ តុ" required>
+          </div>
+          <div class="row">
+            <label class="sr" for="xAmount">តម្លៃសរុប</label>
+            <input id="xAmount" class="field amount" type="text" inputmode="decimal" placeholder="តម្លៃសរុប">
+            <div class="seg" role="group" aria-label="រូបិយប័ណ្ណ">
+              <button type="button" data-xcur="KHR" aria-pressed="false">៛</button>
+              <button type="button" data-xcur="USD" aria-pressed="true">$</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="seg sides" role="group" aria-label="ស្ថានភាពបង់ប្រាក់">
+              <button type="button" data-xst="paid" aria-pressed="true">បង់រួច</button>
+              <button type="button" data-xst="deposit" aria-pressed="false">កក់ខ្លះ</button>
+              <button type="button" data-xst="due" aria-pressed="false">មិនទាន់បង់</button>
+            </div>
+          </div>
+          <div class="row" id="xPaidRow" hidden>
+            <label class="sr" for="xPaid">ចំនួនបានកក់</label>
+            <input id="xPaid" class="field" type="text" inputmode="decimal" placeholder="បានកក់ប៉ុន្មាន?">
+          </div>
+          <div class="row">
+            <div class="seg sides" role="group" aria-label="អ្នកចេញលុយ">
+              <button type="button" data-xpay="groom" aria-pressed="false">ខាងប្រុសចេញ</button>
+              <button type="button" data-xpay="bride" aria-pressed="false">ខាងស្រីចេញ</button>
+              <button type="button" data-xpay="both" aria-pressed="false">រួមគ្នា</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="sr" for="xNote">កំណត់សម្គាល់</label>
+            <input id="xNote" class="field" type="text" maxlength="200" placeholder="កំណត់សម្គាល់ ឧ. ឈ្មោះហាង, លេខទូរស័ព្ទ, ថ្ងៃត្រូវបង់ (មិនចាំបាច់)">
+          </div>
+          <div class="actions">
+            <button class="save" type="submit" id="xSave">រក្សាទុក</button>
+            <button class="ghost" type="button" id="xCancel" hidden>បោះបង់</button>
+            <button class="ghost danger" type="button" id="xDel" hidden>លុប</button>
+          </div>
+        </form>
+
+        <div id="xCatWrap" hidden>
+          <h2 class="sec-title">តាមប្រភេទ <small>ចុចដើម្បីបង្ហាញតែប្រភេទនោះ</small></h2>
+          <div class="cats" id="xCats"></div>
+        </div>
+
+        <div class="list-head">
+          <label class="sr" for="xSearch">ស្វែងរកចំណាយ</label>
+          <input id="xSearch" class="field" type="search" placeholder="ស្វែងរកមុខចំណាយ…">
+          <div class="filters" role="group" aria-label="បង្ហាញ">
+            <button type="button" data-xf="" aria-pressed="true">ទាំងអស់</button>
+            <button type="button" data-xf="owe" aria-pressed="false">នៅជំពាក់</button>
+          </div>
+        </div>
+        <div class="book" id="xList"></div>
+
+        <div class="tools">
+          <button class="pill" type="button" id="xCsv">ទាញយកចំណាយ Excel (CSV)</button>
+        </div>
+      </div><!-- /tab-expenses -->
+
       <!-- ពាក្យជូនពរ -->
       <div id="tab-wishes" hidden>
         <p class="note-line" id="modLine"></p>
@@ -397,6 +510,8 @@
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
+    var RATE = lsGet('exp.rate', 4000);   // អត្រាប្ដូរប្រាក់ 1$ = ? ៛ (កែបានក្នុង tab ចំណាយ)
+
     var state = {
       key: lsGet(LS.key, ''), by: lsGet(LS.by, ''),
       gifts: lsGet(LS.cache, {}),        // id → gift (ពី server)
@@ -414,6 +529,16 @@
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
     function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+    function downloadCsv(rows, filename) {
+      var csv = '\ufeff' + rows.map(function (r) {
+        return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',');
+      }).join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }
 
     // ---------- ទិន្នន័យ (server + ជួរមិនទាន់ផ្ញើ) ----------
     function view() {
@@ -534,7 +659,7 @@
       });
       book.appendChild(frag);
     }
-    function toUsd(g) { return g.cur === 'USD' ? g.amount : g.amount / 4000; }
+    function toUsd(g) { return g.cur === 'USD' ? g.amount : g.amount / RATE; }
 
     function fillGuests() {
       var dl = $('guestList'); dl.textContent = '';
@@ -563,9 +688,10 @@
       state.side = s;
       document.querySelectorAll('[data-side]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.side === s); });
     }
-    function fmtInput(v) {
+    function fmtInput(v, cur) {
+      cur = cur || state.cur;
       var s = String(v).replace(/[^\d.]/g, '');
-      if (state.cur === 'KHR') s = s.replace(/\..*/, '');
+      if (cur === 'KHR') s = s.replace(/\..*/, '');
       var parts = s.split('.'); parts[0] = parts[0].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.slice(0, 2).join('.');
     }
@@ -659,13 +785,7 @@
       });
       var k = 0, u = 0; all.forEach(function (g) { if (g.cur === 'USD') u += g.amount; else k += g.amount; });
       rows.push([]); rows.push(['', '', 'សរុប', k, u]);
-      var csv = '\ufeff' + rows.map(function (r) {
-        return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',');
-      }).join('\r\n');
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'chong-dai-' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(a); a.click(); a.remove();
+      downloadCsv(rows, 'chong-dai-' + new Date().toISOString().slice(0, 10) + '.csv');
     });
     $('printBtn').addEventListener('click', function () {
       $('printDate').textContent = 'បោះពុម្ពថ្ងៃ ' + new Date().toLocaleString();
@@ -693,6 +813,250 @@
     }
     function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
     function when(t) { try { return new Date(t).toLocaleString('km-KH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+    // ---------- ចំណាយ ----------
+    var XAPI = '/api/expenses';
+    var XLS = { cache: 'exp.cache', queue: 'exp.queue', cur: 'exp.cur' };
+    var CATS = ['ម្ហូប & ភេសជ្ជៈ', 'រោងការ & តុបតែង', 'សម្លៀកបំពាក់ & តុបតែងមុខ', 'ថតរូប & វីដេអូ', 'ភ្លេង & ពិធីករ',
+      'ធៀប & បោះពុម្ព', 'ជំនូន & ផ្លែឈើ', 'ព្រះសង្ឃ & អាចារ្យ', 'មាស & ចិញ្ចៀន', 'ដឹកជញ្ជូន & ស្នាក់នៅ', 'ផ្សេងៗ'];
+    var ST = { paid: 'បង់រួច', deposit: 'កក់ខ្លះ', due: 'មិនទាន់បង់' };
+    var PAY = { groom: 'ខាងប្រុសចេញ', bride: 'ខាងស្រីចេញ', both: 'ចេញរួមគ្នា' };
+    var X = {
+      items: lsGet(XLS.cache, {}), queue: lsGet(XLS.queue, []), cur: lsGet(XLS.cur, 'USD'),
+      status: 'paid', payer: '', editId: null, cat: '', f: '', q: '', flushing: false, missing: false,
+    };
+    CATS.forEach(function (c) { var o = document.createElement('option'); o.value = o.textContent = c; $('xCat').appendChild(o); });
+
+    function paidOf(x) { return x.status === 'paid' ? x.amount : x.status === 'deposit' ? Math.min(x.paid || 0, x.amount) : 0; }
+    function sfmt(n, cur) { return n < 0 ? '−' + fmt(-n, cur) : fmt(n, cur); }
+    function pair(o) { var p = []; if (o.USD) p.push(fmt(o.USD, 'USD')); if (o.KHR) p.push(fmt(o.KHR, 'KHR')); return p.join(' + ') || '0'; }
+    function usdEq(o) { return o.USD + o.KHR / RATE; }
+    function xKey(op) { return op.op === 'save' ? op.item.id : op.id; }
+
+    function xView() {
+      var m = {}; Object.keys(X.items).forEach(function (k) { m[k] = X.items[k]; });
+      X.queue.forEach(function (op) {
+        if (op.op === 'save') m[op.item.id] = Object.assign({}, op.item, { _pending: true });
+        else delete m[op.id];
+      });
+      return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.t - b.t; });
+    }
+    function xFind(id) { return xView().filter(function (x) { return x.id === id; })[0]; }
+
+    function xFlush() {
+      if (X.flushing || !X.queue.length) return Promise.resolve();
+      X.flushing = true;
+      var op = X.queue[0];
+      return adm(XAPI, op).then(function (d) {
+        if (op.op === 'save') X.items[op.item.id] = d.item || op.item;
+        else delete X.items[op.id];
+        X.queue.shift(); lsSet(XLS.queue, X.queue); lsSet(XLS.cache, X.items);
+        X.flushing = false; X.missing = false; xRender();
+        return xFlush();
+      }).catch(function (e) {
+        X.flushing = false;
+        if (e.key) return logout('ពាក្យសម្ងាត់ត្រូវបានផ្លាស់ប្ដូរ សូមចូលម្ដងទៀត');
+        X.missing = /404/.test(e.message); xSyncLine();
+      });
+    }
+    function xPull() {
+      return xFlush().then(function () {
+        if (X.queue.length) return;
+        return adm(XAPI).then(function (d) {
+          var m = {}; (d.expenses || []).forEach(function (x) { m[x.id] = x; });
+          X.items = m; lsSet(XLS.cache, m); X.missing = false; xRender();
+        });
+      }).catch(function (e) {
+        if (e && e.key) return logout('ពាក្យសម្ងាត់មិនត្រឹមត្រូវ');
+        X.missing = !!(e && /404/.test(e.message)); xSyncLine();
+      });
+    }
+    function xQueue(op) {
+      X.queue = X.queue.filter(function (q) { return xKey(q) !== xKey(op); });
+      if (!(op.op === 'del' && !X.items[op.id])) X.queue.push(op);
+      lsSet(XLS.queue, X.queue);
+      xRender(); xFlush();
+    }
+    function xSyncLine() {
+      $('xSync').textContent = X.missing
+        ? 'Server មិនទាន់មាន /api/expenses — ចំណាយត្រូវបានរក្សាទុកក្នុងឧបករណ៍នេះសិន (' + X.queue.length + ' មុខមិនទាន់ផ្ញើ)'
+        : X.queue.length ? 'មាន ' + X.queue.length + ' មុខមិនទាន់ផ្ញើទៅ server' : '';
+    }
+    function setBal(id, n, cur) { var b = $(id); b.textContent = sfmt(n, cur); b.className = n < 0 ? 'neg' : n > 0 ? 'pos' : ''; }
+
+    function xRender() {
+      var all = xView();
+      var tot = { KHR: 0, USD: 0 }, paid = { KHR: 0, USD: 0 }, due = { KHR: 0, USD: 0 }, inc = { KHR: 0, USD: 0 }, cats = {};
+      all.forEach(function (x) {
+        var p = paidOf(x);
+        tot[x.cur] += x.amount; paid[x.cur] += p; due[x.cur] += x.amount - p;
+        var c = cats[x.cat] || (cats[x.cat] = { KHR: 0, USD: 0, n: 0 });
+        c[x.cur] += x.amount; c.n++;
+      });
+      view().forEach(function (g) { inc[g.cur] += g.amount || 0; });
+
+      $('xSumKHR').textContent = fmt(tot.KHR, 'KHR');
+      $('xSumUSD').textContent = fmt(tot.USD, 'USD');
+      $('xPaidSum').textContent = pair(paid);
+      $('xDueSum').textContent = pair(due);
+      $('xDueSum').className = (due.KHR || due.USD) ? 'neg' : '';
+      setBal('balKHR', inc.KHR - tot.KHR, 'KHR');
+      setBal('balUSD', inc.USD - tot.USD, 'USD');
+      setBal('balAll', usdEq(inc) - usdEq(tot), 'USD');
+
+      // តាមប្រភេទ
+      var keys = Object.keys(cats).sort(function (a, b) { return usdEq(cats[b]) - usdEq(cats[a]); });
+      var max = keys.length ? usdEq(cats[keys[0]]) : 0;
+      $('xCatWrap').hidden = !keys.length;
+      if (X.cat && !cats[X.cat]) X.cat = '';
+      var cb = $('xCats'); cb.textContent = '';
+      keys.forEach(function (k) {
+        var c = cats[k], b = el('button', 'cat'); b.type = 'button'; b.setAttribute('aria-pressed', X.cat === k);
+        b.appendChild(el('span', '', k + ' (' + c.n + ')'));
+        b.appendChild(el('b', '', pair(c)));
+        var bar = el('span', 'bar'), i = el('i');
+        i.style.width = (max ? Math.max(2, usdEq(c) / max * 100) : 0) + '%';
+        bar.appendChild(i); b.appendChild(bar);
+        b.addEventListener('click', function () { X.cat = X.cat === k ? '' : k; xRender(); });
+        cb.appendChild(b);
+      });
+
+      // បញ្ជី
+      var q = norm(X.q);
+      var list = all.filter(function (x) {
+        return (!X.cat || x.cat === X.cat) && (!X.f || x.status !== 'paid') &&
+          (!q || norm(x.cat + x.item + (x.note || '')).indexOf(q) > -1);
+      }).reverse();
+      var book = $('xList'); book.textContent = '';
+      xSyncLine();
+      if (!list.length) {
+        book.appendChild(el('div', 'empty', all.length ? 'គ្មានចំណាយត្រូវនឹងការស្វែងរកនេះទេ' : 'មិនទាន់មានចំណាយទេ — កត់មុខចំណាយដំបូងខាងលើ ឧ. «កក់រោងការ»'));
+        return;
+      }
+      var frag = document.createDocumentFragment();
+      list.forEach(function (x) {
+        var r = el('div', 'xitem ' + x.status); r.tabIndex = 0; r.dataset.id = x.id; r.setAttribute('role', 'button');
+        var w = el('span', 'who');
+        w.appendChild(el('small', '', x.cat));
+        w.appendChild(document.createTextNode(x.item));
+        var p = paidOf(x);
+        var stTxt = x.status === 'deposit' ? 'កក់ ' + fmt(p, x.cur) + ' • នៅខ្វះ ' + fmt(x.amount - p, x.cur) : ST[x.status];
+        w.appendChild(el('span', 'meta', [stTxt, PAY[x.payer], x.note].filter(Boolean).join(' • ')));
+        var mo = el('span', 'money' + (x.cur === 'USD' ? ' usd' : ''), fmt(x.amount, x.cur));
+        if (x._pending) mo.appendChild(el('span', 'pending', 'មិនទាន់ផ្ញើ'));
+        r.appendChild(w); r.appendChild(mo);
+        frag.appendChild(r);
+      });
+      book.appendChild(frag);
+    }
+
+    function setXCur(c) {
+      X.cur = c; lsSet(XLS.cur, c);
+      document.querySelectorAll('[data-xcur]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.xcur === c); });
+      $('xAmount').value = fmtInput($('xAmount').value, c);
+      $('xPaid').value = fmtInput($('xPaid').value, c);
+    }
+    function setXStatus(s) {
+      X.status = s;
+      document.querySelectorAll('[data-xst]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.xst === s); });
+      $('xPaidRow').hidden = s !== 'deposit';
+    }
+    function setXPayer(p) {
+      X.payer = p;
+      document.querySelectorAll('[data-xpay]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.xpay === p); });
+    }
+    document.querySelectorAll('[data-xcur]').forEach(function (b) { b.addEventListener('click', function () { setXCur(b.dataset.xcur); }); });
+    document.querySelectorAll('[data-xst]').forEach(function (b) {
+      b.addEventListener('click', function () { setXStatus(b.dataset.xst); if (b.dataset.xst === 'deposit') $('xPaid').focus(); });
+    });
+    document.querySelectorAll('[data-xpay]').forEach(function (b) {
+      b.addEventListener('click', function () { setXPayer(X.payer === b.dataset.xpay ? '' : b.dataset.xpay); });
+    });
+    $('xAmount').addEventListener('input', function () { this.value = fmtInput(this.value, X.cur); });
+    $('xPaid').addEventListener('input', function () { this.value = fmtInput(this.value, X.cur); });
+
+    function xReset() {
+      X.editId = null;
+      $('xEntry').classList.remove('editing');
+      $('xTitle').textContent = 'កត់ចំណាយថ្មី';
+      $('xSave').textContent = 'រក្សាទុក';
+      $('xCancel').hidden = $('xDel').hidden = true;
+      $('xItem').value = $('xAmount').value = $('xPaid').value = $('xNote').value = '';
+      setXCur(X.cur); setXStatus('paid');      // ប្រភេទ និងអ្នកចេញ ទុកដដែល ងាយកត់បន្តបន្ទាប់
+    }
+    function startXEdit(id) {
+      var x = xFind(id); if (!x) return;
+      X.editId = id;
+      $('xEntry').classList.add('editing');
+      $('xTitle').textContent = 'កែប្រែ៖ ' + x.item;
+      $('xSave').textContent = 'រក្សាទុកការកែ';
+      $('xCancel').hidden = $('xDel').hidden = false;
+      $('xCat').value = CATS.indexOf(x.cat) > -1 ? x.cat : 'ផ្សេងៗ';
+      $('xItem').value = x.item; $('xNote').value = x.note || '';
+      setXCur(x.cur);
+      $('xAmount').value = fmtInput(String(x.amount || ''), x.cur);
+      $('xPaid').value = x.status === 'deposit' ? fmtInput(String(x.paid || ''), x.cur) : '';
+      setXStatus(x.status || 'paid'); setXPayer(x.payer || '');
+      $('xEntry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('xEntry').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var item = $('xItem').value.trim();
+      if (!item) { $('xItem').focus(); return; }
+      var amount = parseAmt($('xAmount').value);
+      if (!amount) { toast('សូមបញ្ចូលតម្លៃ'); $('xAmount').focus(); return; }
+      var old = X.editId ? xFind(X.editId) : null;
+      var x = {
+        id: X.editId || newId(), cat: $('xCat').value, item: item, amount: amount, cur: X.cur,
+        status: X.status, paid: X.status === 'deposit' ? Math.min(parseAmt($('xPaid').value), amount) : X.status === 'paid' ? amount : 0,
+        payer: X.payer, note: $('xNote').value.trim(), by: old ? old.by : state.by, t: old ? old.t : Date.now(),
+      };
+      xQueue({ op: 'save', item: x });
+      toast((old ? 'បានកែ៖ ' : 'បានកត់ចំណាយ៖ ') + item + ' — ' + fmt(amount, x.cur));
+      xReset();
+      $('xItem').focus();
+    });
+    $('xCancel').addEventListener('click', xReset);
+    $('xDel').addEventListener('click', function () {
+      var x = xFind(X.editId);
+      if (!x || !confirm('លុបចំណាយ «' + x.item + '»?')) return;
+      xQueue({ op: 'del', id: x.id }); toast('បានលុប៖ ' + x.item); xReset();
+    });
+    $('xList').addEventListener('click', function (e) { var r = e.target.closest('.xitem'); if (r) startXEdit(r.dataset.id); });
+    $('xList').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = e.target.closest('.xitem'); if (r) startXEdit(r.dataset.id); } });
+    $('xSearch').addEventListener('input', function () { X.q = this.value; xRender(); });
+    document.querySelectorAll('[data-xf]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        X.f = b.dataset.xf;
+        document.querySelectorAll('[data-xf]').forEach(function (y) { y.setAttribute('aria-pressed', y === b); });
+        xRender();
+      });
+    });
+    $('rateIn').value = RATE;
+    $('rateIn').addEventListener('change', function () {
+      var n = parseAmt(this.value); RATE = n >= 1000 ? n : 4000; this.value = RATE;
+      lsSet('exp.rate', RATE); xRender(); render();
+    });
+
+    $('xCsv').addEventListener('click', function () {
+      var rows = [['ល.រ', 'ប្រភេទ', 'មុខចំណាយ', 'ប្រាក់រៀល', 'ប្រាក់ដុល្លារ', 'ស្ថានភាព', 'បានបង់', 'នៅខ្វះ', 'អ្នកចេញ', 'កំណត់សម្គាល់', 'អ្នកកត់', 'ម៉ោង']];
+      var all = xView(), tot = { KHR: 0, USD: 0 }, paid = { KHR: 0, USD: 0 }, inc = { KHR: 0, USD: 0 };
+      all.forEach(function (x, i) {
+        var p = paidOf(x); tot[x.cur] += x.amount; paid[x.cur] += p;
+        rows.push([i + 1, x.cat, x.item, x.cur === 'KHR' ? x.amount : '', x.cur === 'USD' ? x.amount : '',
+          ST[x.status] || '', p, x.amount - p, PAY[x.payer] || '', x.note || '', x.by || '', new Date(x.t).toLocaleString()]);
+      });
+      view().forEach(function (g) { inc[g.cur] += g.amount || 0; });
+      rows.push([]);
+      rows.push(['', '', 'ចំណាយសរុប', tot.KHR, tot.USD]);
+      rows.push(['', '', 'បានបង់', paid.KHR, paid.USD]);
+      rows.push(['', '', 'នៅជំពាក់', tot.KHR - paid.KHR, tot.USD - paid.USD]);
+      rows.push(['', '', 'ចំណងដៃសរុប', inc.KHR, inc.USD]);
+      rows.push(['', '', 'ចំណងដៃ ដក ចំណាយ', inc.KHR - tot.KHR, inc.USD - tot.USD]);
+      rows.push(['', '', 'គិតរួមជាដុល្លារ (1$ = ' + RATE + '៛)', '', Math.round((usdEq(inc) - usdEq(tot)) * 100) / 100]);
+      downloadCsv(rows, 'chomnay-' + new Date().toISOString().slice(0, 10) + '.csv');
+    });
 
     // ពាក្យជូនពរ
     var W = { pending: [], live: [], moderate: true };
@@ -808,7 +1172,7 @@
     }
 
     // tab
-    var TABS = { gifts: 'បញ្ជីចំណងដៃ', wishes: 'ពាក្យជូនពរ', guests: 'ភ្ញៀវធៀប' };
+    var TABS = { gifts: 'បញ្ជីចំណងដៃ', expenses: 'ចំណាយកម្មវិធី', wishes: 'ពាក្យជូនពរ', guests: 'ភ្ញៀវធៀប' };
     var tab = 'gifts';
     function showTab() {
       var t = location.hash.slice(1); if (!TABS[t]) t = 'gifts';
@@ -817,13 +1181,16 @@
       document.querySelectorAll('[data-tab]').forEach(function (a) { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       $('pageTitle').textContent = TABS[t];
       if (!state.key) return;
+      if (t === 'expenses') { xRender(); xPull(); }
       if (t === 'wishes') loadWishes();
       if (t === 'guests') loadGuests();
     }
     window.addEventListener('hashchange', showTab);
     function refreshTab() {
       if (!state.key || document.hidden) return;
-      if (tab === 'gifts') pull(); else if (tab === 'wishes') loadWishes(); else loadGuests();
+      if (tab === 'gifts') pull();
+      else if (tab === 'expenses') { pull().then(xRender); xPull(); }
+      else if (tab === 'wishes') loadWishes(); else loadGuests();
     }
 
     // ---------- ចូល / ចេញ ----------
@@ -835,9 +1202,10 @@
     }
     function enter() {
       $('gate').hidden = true; $('app').hidden = false; $('logout').hidden = false;
-      setCur(state.cur); resetForm(); render();
+      setCur(state.cur); resetForm(); render(); xReset();
       setSync(navigator.onLine, 'កំពុងភ្ជាប់…');
       pull(); showTab();
+      if (tab !== 'expenses') xPull();     // ផ្ញើចំណាយដែលនៅសល់ក្នុងទូរស័ព្ទ
       if (tab !== 'wishes') loadWishes();   // សម្រាប់លេខរង់ចាំលើ tab
     }
     $('gateForm').addEventListener('submit', function (e) {
@@ -854,15 +1222,16 @@
       });
     });
     $('logout').addEventListener('click', function () {
-      if (state.queue.length && !confirm('មាន ' + state.queue.length + ' ឈ្មោះមិនទាន់ផ្ញើទៅ server។ ចាកចេញនឹងមិនលុបវាទេ ប៉ុន្តែត្រូវចូលវិញដើម្បីផ្ញើ។ បន្ត?')) return;
+      var n = state.queue.length + X.queue.length;
+      if (n && !confirm('មាន ' + n + ' មុខមិនទាន់ផ្ញើទៅ server។ ចាកចេញនឹងមិនលុបវាទេ ប៉ុន្តែត្រូវចូលវិញដើម្បីផ្ញើ។ បន្ត?')) return;
       logout();
     });
 
-    window.addEventListener('online', pull);
+    window.addEventListener('online', function () { pull(); xPull(); });
     window.addEventListener('offline', function () { setSync(false); });
-    setInterval(function () { if (tab === 'gifts') refreshTab(); }, 20000);
+    setInterval(function () { if (tab === 'gifts' || tab === 'expenses') refreshTab(); }, 20000);
     document.addEventListener('visibilitychange', refreshTab);
-    window.addEventListener('beforeunload', function (e) { if (state.queue.length) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', function (e) { if (state.queue.length || X.queue.length) { e.preventDefault(); e.returnValue = ''; } });
 
     if (state.key) enter(); else logout();
   })();
